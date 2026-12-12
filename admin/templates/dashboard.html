@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Сводка</h1>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+  {% for label, value in [
+      ("Клиентов всего", stats.clients),
+      ("Новых за неделю", stats.clients_week),
+      ("Новые заявки", stats.deals_new),
+      ("В работе", stats.deals_work),
+      ("Сумма открытых заявок", stats.sum_open|money)] %}
+  <div class="bg-white rounded-xl border border-stone-200 p-4">
+    <div class="text-xs text-stone-500">{{ label }}</div>
+    <div class="text-2xl font-semibold mt-1">{{ value }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <section class="bg-white rounded-xl border border-stone-200">
+    <div class="px-4 py-3 border-b border-stone-100 flex justify-between items-center">
+      <h2 class="font-medium">Последние заявки</h2><a href="/deals" class="text-sm text-amber-700">все →</a>
+    </div>
+    <ul class="divide-y divide-stone-100">
+      {% for d, c in deals %}
+      <li class="px-4 py-3 hover:bg-stone-50">
+        <a href="/deals/{{ d.id }}" class="flex justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-medium truncate">№{{ d.id }} · {{ d.title }}</div>
+            <div class="text-xs text-stone-500">{{ c|client }} · {{ d.created_at|dt }}</div>
+          </div>
+          <div class="text-right shrink-0">{% with s=d.status %}{% include "_status.html" %}{% endwith %}
+            <div class="text-xs text-stone-500 mt-1">{{ d.amount|money }}</div></div>
+        </a>
+      </li>
+      {% else %}<li class="px-4 py-6 text-sm text-stone-500">Заявок пока нет</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="bg-white rounded-xl border border-stone-200">
+    <div class="px-4 py-3 border-b border-stone-100 flex justify-between items-center">
+      <h2 class="font-medium">Последние сообщения клиентов</h2>
+      <span class="text-xs text-stone-500">за неделю: {{ stats.messages_week }}</span>
+    </div>
+    <ul class="divide-y divide-stone-100">
+      {% for m, c in messages %}
+      <li class="px-4 py-3 hover:bg-stone-50">
+        <a href="/clients/{{ c.id }}#bottom">
+          <div class="text-xs text-stone-500">{{ c|client }} · {{ m.created_at|dt }}</div>
+          <div class="text-sm truncate">{{ m.body }}</div>
+        </a>
+      </li>
+      {% else %}<li class="px-4 py-6 text-sm text-stone-500">Сообщений пока нет</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

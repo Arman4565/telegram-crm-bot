@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="text-xl font-semibold">Клиенты</h1>
+  <form class="flex gap-2">
+    <input name="q" value="{{ q }}" placeholder="Имя, телефон или @username"
+           class="border border-stone-300 rounded-md px-3 py-1.5 text-sm w-64 bg-white">
+    <button class="bg-stone-900 text-white text-sm px-3 py-1.5 rounded-md">Найти</button>
+  </form>
+</div>
+<div class="bg-white rounded-xl border border-stone-200 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-left text-xs text-stone-500 border-b border-stone-100">
+      <tr><th class="px-4 py-2">Клиент</th><th class="px-4 py-2">Телефон</th><th class="px-4 py-2">Источник</th>
+          <th class="px-4 py-2">Заявок</th><th class="px-4 py-2">Последнее сообщение</th></tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for c, last_at, n in rows %}
+      <tr class="hover:bg-stone-50 cursor-pointer" onclick="location='/clients/{{ c.id }}'">
+        <td class="px-4 py-2 font-medium">{{ c|client }}{% if c.username %} <span class="text-stone-400 font-normal">@{{ c.username }}</span>{% endif %}</td>
+        <td class="px-4 py-2">{{ c.phone or "—" }}</td>
+        <td class="px-4 py-2">{{ c.source }}</td>
+        <td class="px-4 py-2">{{ n }}</td>
+        <td class="px-4 py-2 text-stone-500">{{ last_at|dt }}</td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="px-4 py-6 text-stone-500">Никого не нашли</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

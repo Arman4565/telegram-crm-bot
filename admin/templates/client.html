@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/clients" class="text-sm text-stone-500">← Клиенты</a>
+<div class="flex flex-wrap items-baseline gap-3 mt-2 mb-4">
+  <h1 class="text-xl font-semibold">{{ c|client }}</h1>
+  <span class="text-sm text-stone-500">{{ c.phone or "телефон не указан" }}{% if c.username %} · @{{ c.username }}{% endif %} · с {{ c.created_at|dt }}</span>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+  <section class="md:col-span-2 bg-white rounded-xl border border-stone-200 flex flex-col">
+    <div class="px-4 py-3 border-b border-stone-100 font-medium">Переписка</div>
+    <div class="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+      {% for m, channel in messages %}
+      <div class="flex {{ 'justify-end' if m.direction == 'out' else '' }}">
+        <div class="max-w-[80%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line
+                    {{ 'bg-amber-50 border border-amber-200' if m.direction == 'out' else 'bg-stone-100' }}">
+          {{ m.body }}
+          <div class="text-[10px] text-stone-400 mt-1">{{ channel }} · {{ m.created_at|dt }}</div>
+        </div>
+      </div>
+      {% else %}<div class="text-sm text-stone-500">Сообщений пока нет</div>{% endfor %}
+      <div id="bottom"></div>
+    </div>
+    {% if c.telegram_id %}
+    <form method="post" action="/clients/{{ c.id }}/send" class="border-t border-stone-100 p-3 flex gap-2">
+      <textarea name="text" rows="2" required placeholder="Ответить клиенту в Telegram…"
+                class="flex-1 border border-stone-300 rounded-md px-3 py-2 text-sm"></textarea>
+      <button class="bg-stone-900 text-white text-sm px-4 rounded-md">Отправить</button>
+    </form>
+    {% if sent == "ok" %}<div class="px-4 pb-3 text-sm text-emerald-700">Отправлено ✓</div>{% endif %}
+    {% if sent.startswith("error") %}<div class="px-4 pb-3 text-sm text-rose-700">Не отправилось: {{ sent[6:] }}</div>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="bg-white rounded-xl border border-stone-200 self-start">
+    <div class="px-4 py-3 border-b border-stone-100 font-medium">Заявки</div>
+    <ul class="divide-y divide-stone-100">
+      {% for d in deals %}
+      <li class="px-4 py-3"><a href="/deals/{{ d.id }}" class="block">
+        <div class="flex justify-between gap-2"><span class="text-sm font-medium">№{{ d.id }}</span>{% with s=d.status %}{% include "_status.html" %}{% endwith %}</div>
+        <div class="text-sm">{{ d.title }}</div>
+        <div class="text-xs text-stone-500">{{ d.amount|money }} · {{ d.created_at|dt }}</div>
+      </a></li>
+      {% else %}<li class="px-4 py-6 text-sm text-stone-500">Заявок нет</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

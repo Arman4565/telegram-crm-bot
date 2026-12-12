@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/deals" class="text-sm text-stone-500">← Заявки</a>
+<div class="flex flex-wrap items-center gap-3 mt-2 mb-4">
+  <h1 class="text-xl font-semibold">Заявка №{{ d.id }}</h1>{% with s=d.status %}{% include "_status.html" %}{% endwith %}
+</div>
+{% if conflict %}
+<div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
+  Заявку только что изменили в другой вкладке или другой менеджер. Ниже — актуальные данные, выберите статус ещё раз.
+</div>
+{% endif %}
+<div class="grid md:grid-cols-3 gap-6">
+  <section class="md:col-span-2 bg-white rounded-xl border border-stone-200 p-4 space-y-4">
+    <div><div class="text-xs text-stone-500">Описание</div><div class="whitespace-pre-line">{{ d.title }}</div></div>
+    <div><div class="text-xs text-stone-500">Клиент</div>
+      <a href="/clients/{{ c.id }}#bottom" class="text-amber-700 font-medium">{{ c|client }}</a>
+      <span class="text-sm text-stone-500">{{ c.phone or "" }}{% if c.username %} · @{{ c.username }}{% endif %}</span></div>
+    <div class="flex flex-wrap gap-6">
+      <form method="post" action="/deals/{{ d.id }}/status" class="space-y-1">
+        <div class="text-xs text-stone-500">Статус</div>
+        <input type="hidden" name="version" value="{{ d.version }}">
+        <input type="hidden" name="back" value="/deals/{{ d.id }}">
+        <select name="status" onchange="this.form.submit()" class="border border-stone-300 rounded-md px-2 py-1.5 text-sm bg-white">
+          {% for key, (label, cls) in STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if d.status == key else '' }}>{{ label }}</option>{% endfor %}
+        </select>
+      </form>
+      <form method="post" action="/deals/{{ d.id }}/amount" class="space-y-1">
+        <div class="text-xs text-stone-500">Сумма, ₸</div>
+        <div class="flex gap-2">
+          <input name="amount" value="{{ d.amount|int if d.amount is not none else '' }}" inputmode="numeric"
+                 class="border border-stone-300 rounded-md px-2 py-1.5 text-sm w-36">
+          <button class="bg-stone-900 text-white text-sm px-3 rounded-md">Сохранить</button>
+        </div>
+      </form>
+    </div>
+    <div class="text-xs text-stone-500">Создана {{ d.created_at|dt }}{% if d.closed_at %} · закрыта {{ d.closed_at|dt }}{% endif %}</div>
+  </section>
+  <section class="bg-white rounded-xl border border-stone-200 self-start">
+    <div class="px-4 py-3 border-b border-stone-100 font-medium">История статусов</div>
+    <ul class="divide-y divide-stone-100">
+      {% for h in history %}
+      <li class="px-4 py-2 text-sm flex justify-between gap-2">
+        <span>{% if h.old_status %}{{ STATUSES.get(h.old_status, (h.old_status,))[0] }} → {% endif %}{{ STATUSES.get(h.new_status, (h.new_status,))[0] }}</span>
+        <span class="text-xs text-stone-500">{{ h.changed_at|dt }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

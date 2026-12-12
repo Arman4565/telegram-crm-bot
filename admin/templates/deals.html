@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Заявки</h1>
+<div class="flex flex-wrap gap-2 mb-4 text-sm">
+  <a href="/deals" class="px-3 py-1.5 rounded-full border {{ 'bg-stone-900 text-white border-stone-900' if not status else 'bg-white border-stone-300' }}">Все</a>
+  {% for key, (label, cls) in STATUSES.items() %}
+  <a href="/deals?status={{ key }}" class="px-3 py-1.5 rounded-full border {{ 'bg-stone-900 text-white border-stone-900' if status == key else 'bg-white border-stone-300' }}">{{ label }} · {{ counts.get(key, 0) }}</a>
+  {% endfor %}
+</div>
+<div class="bg-white rounded-xl border border-stone-200 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-left text-xs text-stone-500 border-b border-stone-100">
+      <tr><th class="px-4 py-2">№</th><th class="px-4 py-2">Заявка</th><th class="px-4 py-2">Клиент</th>
+          <th class="px-4 py-2">Сумма</th><th class="px-4 py-2">Создана</th><th class="px-4 py-2">Статус</th></tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for d, c in rows %}
+      <tr class="hover:bg-stone-50">
+        <td class="px-4 py-2"><a href="/deals/{{ d.id }}" class="text-amber-700 font-medium">{{ d.id }}</a></td>
+        <td class="px-4 py-2 max-w-xs truncate"><a href="/deals/{{ d.id }}">{{ d.title }}</a></td>
+        <td class="px-4 py-2"><a href="/clients/{{ c.id }}" class="hover:underline">{{ c|client }}</a><div class="text-xs text-stone-500">{{ c.phone or "" }}</div></td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ d.amount|money }}</td>
+        <td class="px-4 py-2 text-stone-500 whitespace-nowrap">{{ d.created_at|dt }}</td>
+        <td class="px-4 py-2">
+          <form method="post" action="/deals/{{ d.id }}/status">
+            <input type="hidden" name="version" value="{{ d.version }}">
+            <input type="hidden" name="back" value="/deals{{ '?status=' ~ status if status else '' }}">
+            <select name="status" onchange="this.form.submit()" class="border border-stone-300 rounded-md px-2 py-1 text-sm bg-white">
+              {% for key, (label, cls) in STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if d.status == key else '' }}>{{ label }}</option>{% endfor %}
+            </select>
+          </form>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="6" class="px-4 py-6 text-stone-500">Заявок нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

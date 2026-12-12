@@ -1,0 +1,18 @@
+# Секреты — никогда не в репозиторий
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Резервные копии и мусор
+*.bak
+*.log
+.vscode/
+
+# Бэкапы базы — там данные клиентов
+backups/
+
+# local helper
+push_to_github.bat

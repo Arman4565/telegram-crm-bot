@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JIHAZ CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen">
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-6">
+      <a href="/" class="font-semibold tracking-tight">JIHAZ <span class="text-amber-700">CRM</span></a>
+      <nav class="flex gap-1 text-sm">
+        {% for key, href, label in [("home","/","Главная"),("clients","/clients","Клиенты"),("deals","/deals","Заявки")] %}
+        <a href="{{ href }}" class="px-3 py-1.5 rounded-md {{ 'bg-stone-900 text-white' if page == key else 'hover:bg-stone-100' }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
